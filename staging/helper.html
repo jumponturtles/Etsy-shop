@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>h</title><script>
+let K=null;const R='https://raw.githubusercontent.com/jumponturtles/etsy-shop/';
+addEventListener('message',async e=>{const m=e.data||{};try{
+ if(m.op==='key'){K=await crypto.subtle.importKey('raw',Uint8Array.from(atob(m.k),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);e.source.postMessage({id:m.id,ok:1},'*');return;}
+ if(m.op==='get'){const r=await fetch(R+m.path+'.enc');if(!r.ok)throw new Error('fetch '+r.status);const b=new Uint8Array(await r.arrayBuffer());const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12));e.source.postMessage({id:m.id,ok:1,buf:pt},'*',[pt]);}
+}catch(err){e.source.postMessage({id:m.id,err:String(err)},'*');}});
+parent.postMessage({ready:1},'*');
+</script>
